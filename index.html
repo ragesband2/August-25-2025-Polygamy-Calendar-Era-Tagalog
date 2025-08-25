@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="tl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Polygamy Calendar Era</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background-color: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #ff6b6b, #ffa500);
+            border-radius: 10px;
+            color: white;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .age-display {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .nav-btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .nav-btn:hover {
+            background: #0056b3;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+            margin-bottom: 20px;
+        }
+
+        .day-header {
+            background: #e9ecef;
+            padding: 10px;
+            text-align: center;
+            font-weight: bold;
+            border-radius: 5px;
+        }
+
+        .day-cell {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border-radius: 50%;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .day-cell:hover {
+            transform: scale(1.1);
+            background: #ffeaa7;
+        }
+
+        .day-number {
+            z-index: 2;
+            font-weight: bold;
+        }
+
+        .current-day {
+            background: #fd79a8 !important;
+            color: white;
+        }
+
+        .girlfriend-count {
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            background: #00b894;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8em;
+            z-index: 3;
+        }
+
+        .voice-status {
+            text-align: center;
+            margin-top: 20px;
+            padding: 15px;
+            background: #e8f5e8;
+            border-radius: 10px;
+            color: #27ae60;
+            font-weight: bold;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                margin: 10px;
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📅 Polygamy Calendar Era</h1>
+            <div class="age-display">Edad mo ngayon: <span id="ageDisplay"></span></div>
+        </header>
+
+        <div class="calendar-header">
+            <button class="nav-btn" onclick="goToPreviousMonth()">⬅️ Previous</button>
+            <h2 id="monthYearDisplay"></h2>
+            <button class="nav-btn" onclick="goToNextMonth()">➡️ Next</button>
+        </div>
+
+        <div class="calendar-grid" id="calendarGrid">
+            <!-- Calendar will be generated here -->
+        </div>
+
+        <div class="voice-status" id="voiceStatus">
+            🎤 Klik sa numero ng araw para marinig ang AI voice
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+        const BIRTHDATE = new Date('1999-11-18');
+        let currentDate = new Date();
+        let currentMonth = currentDate.getMonth();
+        let currentYear = currentDate.getFullYear();
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            calculateAge();
+            generateCalendar(currentYear, currentMonth);
+            updateMonthYearDisplay();
+        });
+
+        // Calculate age
+        function calculateAge() {
+            const today = new Date();
+            let age = today.getFullYear() - BIRTHDATE.getFullYear();
+            const monthDiff = today.getMonth() - BIRTHDATE.getMonth();
+            
+            if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < BIRTHDATE.getDate())) {
+                age--;
+            }
+            
+            document.getElementById('ageDisplay').textContent = `${age} taong gulang`;
+        }
+
+        // Generate calendar
+        function generateCalendar(year, month) {
+            const calendarGrid = document.getElementById('calendarGrid');
+            calendarGrid.innerHTML = '';
+            
+            // Add day headers
+            const dayHeaders = ['Lunes', 'Martes', 'Miyerkules', 'Huwebes', 'Biyernes', 'Sabado', 'Linggo'];
+            dayHeaders.forEach(day => {
+                const dayHeader = document.createElement('div');
+                dayHeader.className = 'day-header';
+                dayHeader.textContent = day;
+                calendarGrid.appendChild(dayHeader);
+            });
+            
+            // Get first day of month and number of days
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            
+            // Create empty cells before first day
+            for (let i = 0; i < firstDay; i++) {
+                const emptyCell = document.createElement('div');
+                calendarGrid.appendChild(emptyCell);
+            }
+            
+            // Create day cells
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dayCell = document.createElement('div');
+                dayCell.className = 'day-cell';
+                
+                // Check if this is today
+                const isToday = day === currentDate.getDate() && 
+                               month === currentDate.getMonth() && 
+                               year === currentDate.getFullYear();
+                               
+                if (isToday) {
+                    dayCell.classList.add('current-day');
+                }
+                
+                // Add day number
+                const dayNumber = document.createElement('div');
+                dayNumber.className = 'day-number';
+                dayNumber.textContent = day;
+                dayCell.appendChild(dayNumber);
+                
+                // Add girlfriend count badge
+                const gfCount = getGirlfriendCount(year, month, day);
+                if (gfCount > 0) {
+                    const countBadge = document.createElement('div');
+                    countBadge.className = 'girlfriend-count';
+                    countBadge.textContent = gfCount;
+                    dayCell.appendChild(countBadge);
+                }
+                
+                // Add click event for voice
+                dayCell.addEventListener('click', () => playVoiceMessage(year, month, day));
+                
+                calendarGrid.appendChild(dayCell);
+            }
+        }
+
+        // Get girlfriend count from localStorage
+        function getGirlfriendCount(year, month, day) {
+            const key = `polygamy_${year}_${month}_${day}`;
+            return parseInt(localStorage.getItem(key)) || 0;
+        }
+
+        // Play voice message
+        function playVoiceMessage(year, month, day) {
+            const messages = [
+                "Ako ay mayroon nang isa pang kasintahan! Hindi na ako maghihintay sa iyong ex.",
+                "Isang kasintahan palang? Ang mundo ay puno ng mga babae!",
+                "Hindi na ako susuko! Mayroon akong maraming opsyon!",
+                "Ang buhay ay masaya kapag mayroon kang maraming kasintahan!",
+                "Wala na akong oras para sa mga ex! Akin na ang pagmamahal!",
+                "Kailan pa ba ako magiging matagumpay? Ngayon na!",
+                "Ang polygamy ay nagbibigay ng kalusugan at kasaganaan!",
+                "Huwag mong ipakita ang iyong pagkabata! Ikaw ay malakas!",
+                "Ang mga babae ay lumilingkod sa akin! Walang third party!",
+                "Ang aking mga kasintahan ay laging tapat! Walang sakit!"
+            ];
+            
+            const randomMessage = messages[Math.floor(Math.random() * messages.length)];
+            
+            // Use Web Speech API
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(randomMessage);
+                utterance.lang = 'tl-PH'; // Tagalog language
+                
+                utterance.onstart = function() {
+                    document.getElementById('voiceStatus').textContent = "🎵 Nagpapakinggan...";
+                };
+                
+                utterance.onend = function() {
+                    document.getElementById('voiceStatus').textContent = "✅ Nakapakinggan!";
+                    setTimeout(() => {
+                        document.getElementById('voiceStatus').textContent = "🎤 Klik sa numero ng araw para marinig ang AI voice";
+                    }, 2000);
+                };
+                
+                speechSynthesis.speak(utterance);
+            } else {
+                alert("Sorry, hindi suportado ang voice synthesis sa browser mo.");
+            }
+        }
+
+        // Update month/year display
+        function updateMonthYearDisplay() {
+            const months = ["Enero", "Pebrero", "Marso", "Abril", "Mayo", "Hunyo", 
+                           "Hulyo", "Agosto", "Setyembre", "Oktubre", "Nobyembre", "Disyembre"];
+            document.getElementById('monthYearDisplay').textContent = 
+                `${months[currentMonth]} ${currentYear}`;
+        }
+
+        // Navigation functions
+        function goToNextMonth() {
+            currentMonth++;
+            if (currentMonth > 11) {
+                currentMonth = 0;
+                currentYear++;
+            }
+            generateCalendar(currentYear, currentMonth);
+            updateMonthYearDisplay();
+        }
+
+        function goToPreviousMonth() {
+            currentMonth--;
+            if (currentMonth < 0) {
+                currentMonth = 11;
+                currentYear--;
+            }
+            generateCalendar(currentYear, currentMonth);
+            updateMonthYearDisplay();
+        }
+
+        // Save girlfriend count (for demo purposes)
+        function addGirlfriend(year, month, day) {
+            const key = `polygamy_${year}_${month}_${day}`;
+            let count = parseInt(localStorage.getItem(key)) || 0;
+            count++;
+            localStorage.setItem(key, count.toString());
+            generateCalendar(currentYear, currentMonth); // Refresh calendar
+        }
+    </script>
+</body>
+</html>
